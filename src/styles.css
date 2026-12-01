@@ -450,3 +450,17 @@ footer {
 .verdict-legend li { margin-bottom: 5px; }
 .verdict-legend li.is-current { border-left: 3px solid var(--brass); margin-left: -12px; padding-left: 9px; list-style: none; }
 .verdict-legend p { margin: 10px 0 0; color: var(--muted); }
+
+/* My saved results (browser storage only) */
+.saved-block { margin-top: 28px; }
+.saved-list { list-style: none; margin: 0; padding: 0; }
+.saved-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--paper-line); flex-wrap: wrap; }
+.saved-title { font-weight: 600; font-size: 0.92rem; }
+.saved-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+.saved-actions { display: flex; gap: 6px; }
+.mini-btn { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.8px; text-transform: uppercase; background: transparent; border: 1px solid var(--ink); color: var(--ink); padding: 6px 10px; border-radius: 2px; cursor: pointer; min-height: 32px; }
+.mini-btn:hover { background: var(--ink); color: var(--paper); }
+.mini-btn.danger { border-color: var(--stamp-red); color: var(--stamp-red); }
+.mini-btn.danger:hover { background: var(--stamp-red); color: var(--paper); }
+.save-status { font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; color: var(--stamp-green); text-align: center; margin-bottom: 14px; }
+.save-status.is-problem { color: var(--stamp-red); }

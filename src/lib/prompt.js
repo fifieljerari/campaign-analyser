@@ -4,6 +4,10 @@
 // and the confidence level are NOT asked for here: the app sets them from the
 // structured evidence below (see assessAnalysis in analysis.js).
 
+// Bump when the prompt or the answer format changes, so saved results can
+// say which version produced them.
+export const PROMPT_VERSION = "2026-11-12";
+
 export const SYSTEM_PROMPT = `You are a beauty-industry marketing analyst. You have a Google Search tool. Base EVERY statement on what your searches return, never on memory.
 
 SCOPE — BEAUTY ONLY

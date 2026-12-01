@@ -541,6 +541,8 @@ test("handler: grounded analysis comes back shaped, with metadata sources", asyn
   assert.equal(res.body.assessment.criticismSearched, false);
   assert.equal(res.body.confidence, undefined, "confidence comes only from the app assessment");
   assert.equal(res.body.searchSuggestionsHtml, "<div>chip</div>");
+  assert.equal(res.body.meta.model, "gemini-2.5-flash");
+  assert.equal(typeof res.body.meta.promptVersion, "string");
   assert.equal(viewFor(res.body).view, OUTCOME.analysis);
 });
 

@@ -84,6 +84,10 @@ Browser: viewFor() re-checks the response before rendering anything
   source extraction and citation linking. Shared by server and browser.
 - `src/lib/prompt.js`: system and user prompts.
 - `src/lib/dailyCap.js`: per-browser daily cap with a visible counter.
+- `src/lib/savedResults.js`: saving, listing, deleting and exporting
+  results in the visitor's browser (shared with Market Entry Dossier).
+- `src/lib/savedAnalyses.js`: this app's saving rules (full analyses only,
+  two-year expiry, Search Suggestions not stored).
 - `src/lib/legend.js`: plain-English text for the "How to read this
   verdict" legend. A unit test checks it covers every verdict and
   confidence level the code can produce.
@@ -106,7 +110,15 @@ Grounded answers come with conditions in the
 "Grounding with Google Search"). How the tool complies:
 
 - **Shown only to the person who asked.** Results go straight to the
-  requesting browser; nothing is logged, cached or stored by the app.
+  requesting browser; nothing is logged or cached on a server.
+- **Saved only as the visitor's own history.** The terms allow the text of
+  grounded results to be stored "in chat history of an end user" so that
+  user can view it again, for up to two years, and allow users to copy
+  individual results. So each full analysis is saved in the visitor's own
+  browser only, deleted automatically after 730 days, reopened unchanged,
+  and exported one analysis at a time (no "export all"). Google's Search
+  Suggestions are not stored, since the terms don't clearly allow it; a
+  reopened analysis says so instead of showing them.
 - **Search Suggestions shown with every grounded answer.** Google's
   Search Suggestions markup is rendered exactly as provided, with every
   analysis and with the not-found, ambiguous and mismatch notices. It's
@@ -130,6 +142,25 @@ for Real Beauty", 2004, and Aesop "Queer Library", 2023) aren't saved tool
 output. They were written by hand from the pages they cite, every claim
 was checked against its source, and they're labelled as hand-written. They
 open without calling the API or using quota.
+
+---
+
+## Saved results (this browser only)
+
+Every full analysis is saved automatically in the visitor's browser
+(`localStorage`) with the inputs, the full result, the sources, the time
+it was saved, the model name, the prompt version and the app version.
+Notices (not found, ambiguous, mismatch, not beauty) and errors aren't
+saved.
+
+"My saved results" sits under the form. A saved analysis can be
+**opened** (no API call, no daily-quota use), **exported** as a JSON file,
+or **deleted**. A reopened analysis goes through the same checks as a live
+answer before it renders, and is labelled with when it was generated and
+which model and prompt version produced it.
+
+Nothing is sent to a server. If storage is blocked or full, the analysis is
+still shown, with a line saying it wasn't saved and why.
 
 ---
 
@@ -230,6 +261,10 @@ open without calling the API or using quota.
 - **Results are rarely public.** Most brands don't publish campaign
   outcomes, so "No public results found" and "commercial effect unproven"
   are common.
+- **Saved analyses live in one browser** and don't sync between devices.
+  They reflect the sources as they were when generated; reopening one
+  doesn't re-run the search. Answers from before version 1.1.0 weren't
+  saved.
 - **Model judgement.** The cultural and commercial ratings, the
   interpretation and the lessons are the model's reading of the sources.
   Check the sources before relying on them.

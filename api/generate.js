@@ -1,4 +1,4 @@
-import { SYSTEM_PROMPT, buildUserPrompt } from "../src/lib/prompt.js";
+import { SYSTEM_PROMPT, PROMPT_VERSION, buildUserPrompt } from "../src/lib/prompt.js";
 import { citeItems, extractSourcesWithMap, normalizeAnalysis, parseModelJson, shapeResponse, validateAnalysis, validateInput, OUTCOME } from "../src/lib/analysis.js";
 
 // The model is this one line. gemini-2.5-flash, not 3.x: on the free tier, Google Search grounding returns
@@ -134,6 +134,8 @@ export default async function handler(req, res) {
         // Google's Search Suggestions chip, which the grounding terms require
         // apps to display alongside grounded answers.
         searchSuggestionsHtml: candidate.groundingMetadata?.searchEntryPoint?.renderedContent || "",
+        // Which model and prompt produced this answer (stored with saved results).
+        meta: { model: MODEL, promptVersion: PROMPT_VERSION },
       });
     }
 

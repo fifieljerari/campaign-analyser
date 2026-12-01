@@ -5,6 +5,9 @@ import SearchSuggestions from "./components/SearchSuggestions.jsx";
 import { EXAMPLES, EXAMPLES_WRITTEN_ON } from "./data/examples.js";
 import { OUTCOME, assessAnalysis, viewFor } from "./lib/analysis.js";
 import { recordGeneration, remainingGenerations } from "./lib/dailyCap.js";
+import SavedList from "./components/SavedList.jsx";
+import { deleteEntry, downloadJson, exportPayload, loadSaved, openStorage, saveEntry, saveProblemText } from "./lib/savedResults.js";
+import { SAVED_OPTS, canReopen, entryForAnalysis } from "./lib/savedAnalyses.js";
 
 const LOADING_MESSAGES = [
   "Searching for coverage of the campaign…",
@@ -72,6 +75,16 @@ function ExampleList({ onOpen, heading = "Example analyses" }) {
   );
 }
 
+function formatDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+function exportOne(entry) {
+  // One analysis per file: the grounding terms let users copy individual results.
+  downloadJson(exportPayload([entry], { app: "campaign-analyser" }));
+}
+
 function Notice({ tone, title, children }) {
   return (
     <section className={"notice " + (tone || "")}>
@@ -87,6 +100,10 @@ export default function App() {
   const [example, setExample] = useState(null);
   const [result, setResult] = useState(null); // { view, code?, data?, details? }
   const [remaining, setRemaining] = useState(() => remainingGenerations());
+  const [storage] = useState(() => openStorage());
+  const [saved, setSaved] = useState(() => loadSaved(storage, SAVED_OPTS));
+  const [saveStatus, setSaveStatus] = useState(null);
+  const [openedEntry, setOpenedEntry] = useState(null);
   const detailRef = useRef(null);
   const [focusDetail, setFocusDetail] = useState(false);
 
@@ -97,7 +114,31 @@ export default function App() {
     }
   }, [phase, focusDetail]);
 
+  function refreshSaved() {
+    setSaved(loadSaved(storage, SAVED_OPTS));
+  }
+
+  // Opens a saved analysis: no fetch, no daily-cap use. It passes the same
+  // browser guard as a live answer before anything renders.
+  function openSaved(entry) {
+    if (!canReopen(entry)) {
+      window.alert("This saved analysis couldn't be read, so it won't be shown.");
+      return;
+    }
+    setOpenedEntry(entry);
+    setPhase("saved");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function removeSaved(entry) {
+    if (!window.confirm("Delete this saved analysis from this browser? This can't be undone (export it first if you want a copy).")) return;
+    const r = deleteEntry(storage, entry.id, SAVED_OPTS);
+    if (!r.ok) window.alert("Couldn't delete: the browser refused to update its storage.");
+    refreshSaved();
+  }
+
   function backToForm({ detail = false } = {}) {
+    refreshSaved();
     setRemaining(remainingGenerations());
     setPhase("form");
     setFocusDetail(detail);
@@ -120,6 +161,7 @@ export default function App() {
     }
     recordGeneration();
     setRemaining(remainingGenerations());
+    setSaveStatus(null);
     setPhase("loading");
     window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -142,6 +184,9 @@ export default function App() {
         setResult({ view: "error", code: data?.code || (resp.status === 429 ? "rate_limited" : "default"), details: data?.details || data?.error });
       } else {
         setResult({ ...viewFor(data), data });
+        // Only full analyses are saved; notices and errors aren't results.
+        const entry = entryForAnalysis(data, { ...form, year: Number(form.year) });
+        if (entry) setSaveStatus(saveEntry(storage, entry, SAVED_OPTS));
       }
     } catch (err) {
       setResult({ view: "error", code: err?.name === "AbortError" ? "timeout" : "network" });
@@ -168,6 +213,7 @@ export default function App() {
         {phase === "form" && (
           <>
             <CampaignForm form={form} setForm={setForm} onSubmit={handleSubmit} remaining={remaining} detailRef={detailRef} />
+            <SavedList status={saved.status} entries={saved.entries} onOpen={openSaved} onExport={exportOne} onDelete={removeSaved} />
             <ExampleList onOpen={openExample} />
           </>
         )}
@@ -186,10 +232,34 @@ export default function App() {
           </>
         )}
 
+        {phase === "saved" && openedEntry && (
+          <>
+            <div className="example-banner">
+              <strong>Saved analysis &middot; opened from this browser</strong>
+              Generated {formatDate(openedEntry.savedAt)} by a live search. Opened from this browser&rsquo;s storage: no new
+              search was run and no quota was used, so it reflects the sources as they were then. Model:{" "}
+              {openedEntry.model || "unknown"} &middot; prompt version: {openedEntry.promptVersion || "before versioning"}.
+              Google&rsquo;s Search Suggestions are shown only with the live answer and aren&rsquo;t stored.
+            </div>
+            <Report r={openedEntry.result} searchQueries={openedEntry.result.searchQueries || []} searchSuggestionsHtml="" />
+            <button className="refile-btn" style={{ marginTop: 24 }} onClick={() => exportOne(openedEntry)}>
+              Export this analysis (JSON)
+            </button>
+            <button className="refile-btn" style={{ marginTop: 10 }} onClick={() => backToForm()}>
+              Back to the Form
+            </button>
+          </>
+        )}
+
         {phase === "loading" && <Loading />}
 
         {phase === "done" && result && (
           <>
+            {result.view === OUTCOME.analysis && saveStatus && (
+              <div className={"save-status" + (saveStatus.ok ? "" : " is-problem")}>
+                {saveStatus.ok ? "Saved to this browser. Find it under “My saved results” on the form." : saveProblemText(saveStatus.reason)}
+              </div>
+            )}
             {result.view === OUTCOME.analysis && (
               <Report r={d} searchQueries={d.searchQueries || []} searchSuggestionsHtml={d.searchSuggestionsHtml || ""} />
             )}
