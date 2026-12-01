@@ -27,7 +27,7 @@ test("a full analysis is saved with model and prompt version, without Google's S
   assert.ok(e);
   assert.equal(e.model, "gemini-2.5-flash");
   assert.equal(e.promptVersion, "2026-11-12");
-  assert.equal(e.appVersion, "1.1.0");
+  assert.equal(e.appVersion, "1.2.0");
   assert.equal(e.result.searchSuggestionsHtml, undefined);
   assert.ok(e.sources.length > 0);
   assert.ok(canReopen(e));

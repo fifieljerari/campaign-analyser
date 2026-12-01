@@ -11,7 +11,7 @@ import { SOURCE_TYPE_LABEL, VERDICT } from "../lib/analysis.js";
 // Also renders the hand-written examples (example = true), which aren't
 // grounded output.
 
-const STAMP = {
+export const STAMP = {
   [VERDICT.success]: "is-success",
   [VERDICT.mixed]: "is-mixed",
   [VERDICT.failure]: "is-failure",
@@ -20,7 +20,7 @@ const STAMP = {
   [VERDICT.insufficient]: "is-insufficient is-long",
 };
 
-const DIM_STAMP = {
+export const DIM_STAMP = {
   Strong: "is-success",
   Positive: "is-success",
   Moderate: "is-mixed",
@@ -112,7 +112,7 @@ function noneFound(searched, what) {
   return `No ${what} found in these sources.`;
 }
 
-function Dimension({ label, d }) {
+export function Dimension({ label, d }) {
   return (
     <div className="split-row">
       <span className={"stamp small " + (DIM_STAMP[d.rating] || "")}>{d.rating}</span>

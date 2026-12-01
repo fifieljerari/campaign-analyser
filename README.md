@@ -86,6 +86,9 @@ Browser: viewFor() re-checks the response before rendering anything
 - `src/lib/dailyCap.js`: per-browser daily cap with a visible counter.
 - `src/lib/savedResults.js`: saving, listing, deleting and exporting
   results in the visitor's browser (shared with Market Entry Dossier).
+- `src/lib/compareAnalyses.js`: side-by-side comparison of two saved
+  analyses and its "what changed" line (pure code, no model).
+- `src/components/CompareView.jsx`: the comparison page.
 - `src/lib/savedAnalyses.js`: this app's saving rules (full analyses only,
   two-year expiry, Search Suggestions not stored).
 - `src/lib/legend.js`: plain-English text for the "How to read this
@@ -161,6 +164,33 @@ which model and prompt version produced it.
 
 Nothing is sent to a server. If storage is blocked or full, the analysis is
 still shown, with a line saying it wasn't saved and why.
+
+## Compare two analyses
+
+Under "My saved results", **Compare two analyses** lets the visitor pick
+any two saved analyses (A and B) and see them side by side. It uses saved
+analyses only: no API call, no daily-quota use. With fewer than two saved
+analyses it explains how to get there instead.
+
+Side by side, in boxes labelled as the app's own:
+- **Verdict** and **confidence**, with the app's reasons;
+- **Commercial evidence strength**: corroborated including trade press,
+  corroborated without trade press, uncorroborated, the brand's own claim
+  only, or no campaign-level outcome; with the outcome count and the
+  number of non-brand-owned sites;
+- **Source mix**: how many sources of each type (brand-owned,
+  trade/business press, general news, academic, blog/aggregator);
+- **What changed**: one line written by code (`src/lib/compareAnalyses.js`),
+  not by the model, e.g. "Dove 2004: “Success”, medium confidence; Aesop
+  2023: “Some cultural impact, commercial effect unproven”, medium
+  confidence. The main difference is commercial evidence: …".
+
+Then the **cultural vs commercial ratings** in the model's own words,
+exactly as saved, through the same component the report uses. The app's
+commercial note sits in its own box above the commercial rating, as in the
+report. Nothing in the model's text is edited. The rules are unit-tested
+in `tests/compareAnalyses.test.js`, including a check that comparing never
+changes the saved text.
 
 ---
 
@@ -252,6 +282,9 @@ still shown, with a line saying it wasn't saved and why.
   saving.** Server-side storage was evaluated and deferred (Dossier-only
   Upstash option documented; the Analyser must stay browser-only under
   Google's grounding terms).
+- **Comparisons are only as current as the saves.** Each side shows its
+  sources as they were when it was saved; a campaign analysed months ago
+  may have more coverage now. The saved date is shown on each side.
 - **The 2-per-day cap is a soft cap.** It lives in the visitor's browser
   and can be bypassed by clearing storage. It spreads the daily quota
   across visitors; it isn't security.

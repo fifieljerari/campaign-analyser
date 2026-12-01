@@ -6,7 +6,9 @@ import { EXAMPLES, EXAMPLES_WRITTEN_ON } from "./data/examples.js";
 import { OUTCOME, assessAnalysis, viewFor } from "./lib/analysis.js";
 import { recordGeneration, remainingGenerations } from "./lib/dailyCap.js";
 import SavedList from "./components/SavedList.jsx";
-import { deleteEntry, downloadJson, exportPayload, loadSaved, openStorage, saveEntry, saveProblemText } from "./lib/savedResults.js";
+import CompareView from "./components/CompareView.jsx";
+import { compareAnalyses } from "./lib/compareAnalyses.js";
+import { deleteEntry, downloadJson, exportPayload, getEntry, loadSaved, openStorage, saveEntry, saveProblemText } from "./lib/savedResults.js";
 import { SAVED_OPTS, canReopen, entryForAnalysis } from "./lib/savedAnalyses.js";
 
 const LOADING_MESSAGES = [
@@ -96,7 +98,7 @@ function Notice({ tone, title, children }) {
 
 export default function App() {
   const [form, setForm] = useState({ brand: "", campaign: "", year: "", detail: "" });
-  const [phase, setPhase] = useState("form"); // form | loading | done | example
+  const [phase, setPhase] = useState("form"); // form | loading | done | example | saved | compare
   const [example, setExample] = useState(null);
   const [result, setResult] = useState(null); // { view, code?, data?, details? }
   const [remaining, setRemaining] = useState(() => remainingGenerations());
@@ -104,6 +106,7 @@ export default function App() {
   const [saved, setSaved] = useState(() => loadSaved(storage, SAVED_OPTS));
   const [saveStatus, setSaveStatus] = useState(null);
   const [openedEntry, setOpenedEntry] = useState(null);
+  const [comparison, setComparison] = useState(null);
   const detailRef = useRef(null);
   const [focusDetail, setFocusDetail] = useState(false);
 
@@ -127,6 +130,19 @@ export default function App() {
     }
     setOpenedEntry(entry);
     setPhase("saved");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Compares two saved analyses: no fetch, no daily-cap use.
+  function compareSaved(idA, idB) {
+    const c = compareAnalyses(getEntry(storage, idA, SAVED_OPTS), getEntry(storage, idB, SAVED_OPTS));
+    if (!c) {
+      window.alert("One of these saved analyses couldn't be read, so they can't be compared.");
+      refreshSaved();
+      return;
+    }
+    setComparison(c);
+    setPhase("compare");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -213,7 +229,14 @@ export default function App() {
         {phase === "form" && (
           <>
             <CampaignForm form={form} setForm={setForm} onSubmit={handleSubmit} remaining={remaining} detailRef={detailRef} />
-            <SavedList status={saved.status} entries={saved.entries} onOpen={openSaved} onExport={exportOne} onDelete={removeSaved} />
+            <SavedList
+              status={saved.status}
+              entries={saved.entries}
+              onOpen={openSaved}
+              onExport={exportOne}
+              onDelete={removeSaved}
+              onCompare={compareSaved}
+            />
             <ExampleList onOpen={openExample} />
           </>
         )}
@@ -249,6 +272,17 @@ export default function App() {
               Back to the Form
             </button>
           </>
+        )}
+
+        {phase === "compare" && comparison && (
+          <CompareView
+            c={comparison}
+            onOpen={(id) => {
+              const e = getEntry(storage, id, SAVED_OPTS);
+              if (e) openSaved(e);
+            }}
+            onBack={() => backToForm()}
+          />
         )}
 
         {phase === "loading" && <Loading />}
