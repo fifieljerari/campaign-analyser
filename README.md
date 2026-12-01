@@ -248,6 +248,10 @@ still shown, with a line saying it wasn't saved and why.
   points to the examples. The `X-Gemini-Attempts` response header and the
   server log (`attempt_rejected`, error type only) show when a retry ran
   and why.
+- **Results are saved only in the visitor's browser; no cross-device
+  saving.** Server-side storage was evaluated and deferred (Dossier-only
+  Upstash option documented; the Analyser must stay browser-only under
+  Google's grounding terms).
 - **The 2-per-day cap is a soft cap.** It lives in the visitor's browser
   and can be bypassed by clearing storage. It spreads the daily quota
   across visitors; it isn't security.
