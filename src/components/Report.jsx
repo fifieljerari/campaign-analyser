@@ -1,4 +1,5 @@
 import SearchSuggestions from "./SearchSuggestions.jsx";
+import VerdictLegend from "./VerdictLegend.jsx";
 import { SOURCE_TYPE_LABEL, VERDICT } from "../lib/analysis.js";
 
 // The analysis, in the same lettered "Exhibit" layout as Market Entry Dossier.
@@ -211,6 +212,7 @@ export default function Report({ r, searchQueries = [], searchSuggestionsHtml = 
             </p>
           )}
         </div>
+        <VerdictLegend verdict={a.verdict} confidence={a.confidence} />
         <h4>Ratings by dimension (analysis)</h4>
         <Dimension label="Cultural impact" d={r.verdict.cultural} />
         {/* App note sits ABOVE the model's commercial rating, in its own box.

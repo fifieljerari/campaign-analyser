@@ -440,3 +440,13 @@ footer {
   button.submit, .refile-btn { min-height: 48px; }
   .exhibit { padding: 22px 18px; }
 }
+
+/* "How to read this verdict" legend (app-owned) */
+.verdict-legend { margin: 12px 0 4px; padding: 10px 14px; border: 1px dashed var(--paper-line); background: var(--paper); font-size: 0.86rem; }
+.verdict-legend summary { cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--brass-deep); }
+.verdict-legend .app-note-label { margin-top: 10px; }
+.verdict-legend h5 { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 12px 0 6px; }
+.verdict-legend ul { margin: 0; padding-left: 18px; }
+.verdict-legend li { margin-bottom: 5px; }
+.verdict-legend li.is-current { border-left: 3px solid var(--brass); margin-left: -12px; padding-left: 9px; list-style: none; }
+.verdict-legend p { margin: 10px 0 0; color: var(--muted); }

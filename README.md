@@ -12,7 +12,9 @@ Search and returns a case file:
 - **Verdict**: Success / Mixed / Failure, "Strong cultural impact, commercial
   effect unproven", or "Insufficient evidence", with a High / Medium / Low
   confidence level. Both are set by the app's evidence rules, with the
-  reason shown, and sourced evidence is kept apart from interpretation
+  reason shown, and sourced evidence is kept apart from interpretation. A
+  collapsible "How to read this verdict" legend (an app note, outside the
+  model's text) explains every verdict and confidence level
 - **Lessons for marketers**: two or three takeaways
 - **Sources**: the pages the search actually read, each tagged brand-owned,
   trade/business press, general news, academic/institutional or
@@ -82,6 +84,9 @@ Browser: viewFor() re-checks the response before rendering anything
   source extraction and citation linking. Shared by server and browser.
 - `src/lib/prompt.js`: system and user prompts.
 - `src/lib/dailyCap.js`: per-browser daily cap with a visible counter.
+- `src/lib/legend.js`: plain-English text for the "How to read this
+  verdict" legend. A unit test checks it covers every verdict and
+  confidence level the code can produce.
 - `src/data/examples.js`: two hand-written example analyses (see below).
 - `src/components/`: form, report, Search Suggestions, notices.
 - `api/generate.js`: the serverless function. The API key never reaches the
